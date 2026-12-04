@@ -175,6 +175,6 @@ Se mudar algum cuidado em `mudas-dados.js`, rode o gerador de novo para atualiza
 
 ## Banner da promoção (página inicial)
 
-O banner "Semana de Natal Itasul" fica no topo da página inicial (`<section class="promo-banner">` em `index.html`), com a imagem em
+O banner "Mês de Natal Itasul" fica no topo da página inicial (`<section class="promo-banner">` em `index.html`), com a imagem em
 `assets/img/banner-natal.jpg` (2172 × 724 px) e uma versão leve para celular em `assets/img/banner-natal-mobile.jpg`.
 Para trocar por outro banner, substitua os dois arquivos (formato 3:1). Para tirar do ar quando a campanha acabar, apague essa seção do `index.html`.
