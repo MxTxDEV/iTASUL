@@ -1680,3 +1680,10 @@ body.theme-map .mtile .img-slot { background-color: var(--green-light); backgrou
 .hero__text { max-width: 780px; font-size: clamp(1rem, 1.35vw, 1.15rem); line-height: 1.55; margin-bottom: 28px; }
 .pf-company__btns { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 10px; }
 @media screen and (max-width: 960px) { .pf-company__btns { width: 100%; } .pf-company__btns .btn { flex: 1; } }
+
+/* ---------- Banner da promoção (página inicial) ---------- */
+.promo-banner { padding-top: var(--header-h); background: #8f0b1e; line-height: 0; }
+.promo-banner img { display: block; width: 100%; height: auto; }
+.promo-banner + .hero { min-height: 0; }
+.promo-banner + .hero .hero__content { padding: 56px 0 96px; }
+@media (max-width: 600px) { .promo-banner + .hero .hero__content { padding: 40px 0 90px; } }
