@@ -16,15 +16,36 @@ function checkGuia(d) {
   return null;
 }
 
+const HEX = /^#[0-9a-fA-F]{6}$/;
+const okLink = (v) => v === "" || (typeof v === "string" && v.length < 300 && /^(\/|#|https:\/\/|https?:\/\/wa\.me|tel:|mailto:)/.test(v));
+const okDate = (v) => v === "" || v == null || (typeof v === "string" && !isNaN(Date.parse(v)));
+
 function checkSite(d) {
   if (!d || typeof d !== "object") return "Formato inválido.";
   for (const v of Object.values(d.imgs || {})) if (!okPath(v)) return "Caminho de imagem inválido.";
   for (const v of Object.values(d.texts || {})) if (typeof v !== "string") return "Texto inválido.";
+  if (d.theme) for (const k of Object.keys(d.theme)) if (!["red", "green"].includes(k) || !HEX.test(d.theme[k])) return "Cor inválida.";
+  if (d.banners !== undefined) {
+    if (!Array.isArray(d.banners) || d.banners.length > 12) return "Banners inválidos (máximo 12).";
+    for (const b of d.banners) {
+      if (!okPath(b.img || "") || !okPath(b.imgMobile || "") || !b.img) return "Cada banner precisa de uma imagem válida.";
+      if (!okLink(b.link || "") || !okDate(b.de) || !okDate(b.ate)) return "Link ou data inválida em um banner.";
+      if (typeof b.alt !== "string" || b.alt.length > 300) return "Texto alternativo inválido.";
+    }
+  }
+  if (d.secoes) {
+    for (const [pg, list] of Object.entries(d.secoes)) {
+      if (!/^[\w-]+\.html$/.test(pg) || !Array.isArray(list)) return "Seções inválidas.";
+      for (const x of list) if (!/^[a-z0-9-]+$/.test(x.id || "")) return "Seção inválida.";
+    }
+  }
+  const c = d.contacts || {};
+  for (const k of ["instagram", "facebook"]) if (c[k] && !/^https:\/\//.test(c[k])) return "Link de rede social inválido (use https://…).";
   return null;
 }
 
 module.exports = async (req, res) => {
-  if (!guard(req, res, "POST")) return;
+  if (!(await guard(req, res, "POST"))) return;
   try {
     const { file, content } = await readBody(req);
     if (!FILES.includes(file)) return send(res, 400, { erro: "Arquivo não permitido." });

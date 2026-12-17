@@ -1759,3 +1759,15 @@ body.theme-map .mtile .img-slot { background-color: var(--green-light); backgrou
 .estab__nf { padding: 180px 0 100px; text-align: center; }
 @media (max-width: 860px) { .estab__grid { grid-template-columns: 1fr; } .estab__hero { padding-bottom: 70px; } }
 .estab__hero .breadcrumb span { color: var(--white); font-weight: 700; }
+
+/* Banners editáveis (carrossel quando há mais de um) */
+.promo-banner { position: relative; }
+.promo-banner__slide { display: none; }
+.promo-banner__slide.is-on { display: block; animation: promoFade .5s ease; }
+.promo-banner__slide a { display: block; }
+.promo-banner__slide img { display: block; width: 100%; height: auto; }
+.promo-banner__dots { position: absolute; left: 0; right: 0; bottom: 10px; display: flex; justify-content: center; gap: 8px; line-height: 1; }
+.promo-banner__dots button { width: 10px; height: 10px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .55); cursor: pointer; }
+.promo-banner__dots button.is-on { background: #fff; transform: scale(1.25); }
+@keyframes promoFade { from { opacity: .3; } to { opacity: 1; } }
+[hidden] { display: none !important; }

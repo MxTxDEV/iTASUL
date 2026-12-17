@@ -40,3 +40,35 @@ label.chk { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; f
 .pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
 .pages a { display: block; padding: 14px; background: #fff; border: 1px solid var(--g1); border-radius: 10px; color: inherit; text-decoration: none; font-weight: 600; }
 .pages a:hover { border-color: var(--red); } .pages small { display: block; color: var(--g5); font-weight: 400; }
+
+/* ---- layout com menu lateral ---- */
+.layout { display: grid; grid-template-columns: 240px minmax(0, 1fr); min-height: 100vh; }
+.side { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; background: var(--black); color: #fff; padding: 18px 12px; overflow-y: auto; }
+.side__brand { padding: 4px 10px 18px; font-weight: 800; font-size: 1.15rem; } .side__brand span { color: var(--red); } .side__brand small { display: block; font-weight: 500; font-size: .75rem; color: #999; letter-spacing: .06em; text-transform: uppercase; }
+.side nav { display: grid; gap: 2px; flex: 1; align-content: start; }
+.side nav button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none; color: #ddd; font: inherit; font-weight: 600; font-size: .92rem; text-align: left; cursor: pointer; }
+.side nav button i { width: 22px; text-align: center; font-style: normal; } .side nav button:hover { background: #1f1f1f; } .side nav button.on { background: var(--red); color: #fff; }
+.side__foot { display: grid; gap: 6px; padding: 12px 10px 0; border-top: 1px solid #2b2b2b; font-size: .85rem; color: #aaa; }
+.side__foot a { color: #fff; } .side__foot button { padding: 8px; border: 1px solid #444; border-radius: 6px; background: none; color: #fff; font: inherit; cursor: pointer; }
+.main { padding: 28px 28px 110px; max-width: 1100px; width: 100%; }
+.pagehead h1 { margin: 0 0 4px; font-size: 1.6rem; } .pagehead .sub { margin: 0 0 22px; color: var(--g5); }
+.card h2 { font-size: 1.1rem; margin: 0 0 10px; }
+.savebar { left: 240px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+.tile { display: grid; gap: 4px; padding: 18px; background: #fff; border: 1px solid var(--g1); border-radius: 12px; text-align: left; font: inherit; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.05); }
+.tile:hover { border-color: var(--red); transform: translateY(-2px); } .tile i { font-style: normal; font-size: 1.6rem; } .tile span { color: var(--g5); font-size: .88rem; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.preview { position: sticky; top: 16px; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+.pvbar { display: flex; justify-content: space-between; padding: 8px 12px; background: var(--g1); font-size: .82rem; font-weight: 700; } .pvbar a { color: var(--red); }
+.preview iframe { display: block; width: 100%; height: 640px; border: 0; }
+.colorf { display: flex; gap: 8px; align-items: center; margin-top: 5px; } .colorf input[type=color] { width: 48px; height: 42px; padding: 2px; border: 1.5px solid var(--g3); border-radius: 8px; background: #fff; } .colorf input[type=text], .colorf input:not([type]) { margin: 0; }
+.pv { width: 120px; height: 80px; border-radius: 8px; border: 1.5px dashed var(--g3); background: var(--g0) center/contain no-repeat; flex-shrink: 0; }
+.pv.dark { background-color: #333; } .pv.wide { width: 100%; height: 110px; background-size: cover; } .pv.tall { width: 100%; height: 110px; background-size: cover; }
+.bn__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; } .bn__imgs { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.btn.sm { padding: 6px 12px; font-size: .85rem; }
+.steps { margin: 0 0 18px; padding-left: 20px; line-height: 1.9; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: 1fr; } .side { position: static; height: auto; flex-direction: column; padding: 10px; }
+  .side nav { display: flex; overflow-x: auto; } .side nav button { white-space: nowrap; width: auto; } .side__brand { display: none; } .side__foot { display: flex; align-items: center; justify-content: space-between; border: 0; padding: 6px 4px 0; }
+  .main { padding: 18px 14px 110px; } .savebar { left: 0; } .split, .bn__imgs { grid-template-columns: 1fr; } .preview { position: static; } .preview iframe { height: 420px; }
+}

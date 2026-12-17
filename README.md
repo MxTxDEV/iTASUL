@@ -129,28 +129,37 @@ por categoria e as iniciais no lugar da logo. O mais fácil é editar tudo pelo 
 
 ## Painel de administração (`/admin`)
 
-Entrada discreta: o endereço `/admin` ou o link pequeno "Admin" no rodapé. Depois de entrar com a senha:
+Entrada discreta: o endereço `/admin` ou o link pequeno "Admin" no rodapé. Menu lateral:
 
-- **Guia da Cidade**: adicionar, editar e excluir estabelecimentos, enviar fachada e logo.
-- **Contatos do site**: WhatsApp, telefone, horário e e-mail de todas as páginas.
-- **Editar páginas**: abra qualquer página; a barra preta no rodapé traz *Ativar edição* (clique no texto para
-  mudar, clique numa imagem para trocar) e *Salvar alterações*.
+- **Aparência**: cores do site (principal e da MAP) e logotipos, com prévia ao vivo.
+- **Banners**: faixa do topo da página inicial (imagem do computador e do celular, texto alternativo, link, agenda de início/fim, ordem). Com mais de um vira carrossel.
+- **Página inicial**: mostrar, esconder e reordenar as seções.
+- **Guia da Cidade**: estabelecimentos, fachada, logo e página de cada um.
+- **Contatos e redes**: WhatsApp, telefone, horário, e-mail, Instagram e Facebook.
+- **Textos e imagens**: abra a página e use a barra preta ("Ativar edição"): clique no texto para mudar, clique numa foto para trocar, "Salvar alterações".
+- **Acessos** (só o dono): cria um usuário e senha para cada responsável (papel *editor*), redefine senha, remove.
+- **Minha senha**: cada pessoa troca a sua.
 
-Salvar grava `data/guia.json`, `data/site.json` e as imagens (`assets/img/uploads/`) no GitHub (commit),
-e a Vercel publica sozinha em cerca de 1 minuto. As funções ficam em `api/` (login, logout, me, data,
-save, upload). Textos e imagens trocados ficam em `data/site.json` e são aplicados por cima do HTML.
+**Senhas.** `ADMIN_PASSWORD` (Vercel) é só a senha *inicial*: no primeiro acesso entre com ela (usuário em branco), crie o seu
+usuário e a sua senha (mínimo 10 caracteres) e, a partir daí, ela deixa de valer. Os usuários ficam em `private/usuarios.json`
+no repositório, com senha em hash (scrypt) e o arquivo todo **cifrado** (AES-256-GCM, chave de `ADMIN_SECRET`); trocar senha
+não republica o site (`[skip ci]`). Se perder o acesso do dono: apague `private/usuarios.json` no GitHub e a senha inicial volta a valer.
+Não troque `ADMIN_SECRET` depois de criar os usuários (o arquivo deixaria de abrir; use a mesma recuperação).
+
+Salvar grava `data/guia.json`, `data/site.json` e as imagens (`assets/img/uploads/`) no GitHub (commit), e a Vercel publica sozinha
+em cerca de 1 minuto. As funções ficam em `api/` (login, logout, me, senha, usuarios, data, save, upload). Textos, imagens, cores,
+banners e seções ficam em `data/site.json` e são aplicados por cima do HTML por `assets/js/main.js`.
 
 **Ativação (uma vez só), na Vercel → projeto → Settings → Environment Variables:**
 
-1. `ADMIN_PASSWORD`: a senha do painel (escolha uma forte; nunca envie no chat).
-2. `GITHUB_TOKEN`: no GitHub, Settings → Developer settings → Fine-grained tokens → *Generate new token*;
-   *Repository access*: só `MxTxDEV/iTASUL`; *Permissions → Repository → Contents: Read and write*.
-3. Opcionais: `ADMIN_SECRET` (texto longo aleatório que assina o login), `GITHUB_REPO` (padrão `MxTxDEV/iTASUL`),
-   `GITHUB_BRANCH` (padrão: a branch publicada).
-4. Faça um *Redeploy* para as variáveis valerem.
+1. `ADMIN_PASSWORD`: senha inicial (nunca envie no chat).
+2. `ADMIN_SECRET`: texto longo e aleatório (assina o login e cifra a lista de usuários).
+3. `GITHUB_TOKEN`: token do GitHub só para este repositório, com *Contents: Read and write*.
+4. Opcionais: `GITHUB_REPO` (padrão `MxTxDEV/iTASUL`), `GITHUB_BRANCH` (padrão: a branch publicada).
+5. Faça um *Redeploy* para as variáveis valerem.
 
-Cuidados: cada salvamento gera um deploy (o plano gratuito da Vercel limita deploys por dia, então prefira
-salvar várias mudanças de uma vez). Para tirar o acesso de alguém, troque `ADMIN_PASSWORD`.
+Cuidados: cada salvamento de conteúdo gera um deploy (o plano gratuito da Vercel limita deploys por dia, então salve várias
+mudanças de uma vez). Tirar o acesso de alguém: *Acessos → Remover* (a sessão dela cai na hora).
 
 ## Adicionar uma ferramenta
 

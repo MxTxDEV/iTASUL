@@ -10,7 +10,7 @@ function tipo(b) {
 }
 
 module.exports = async (req, res) => {
-  if (!guard(req, res, "POST")) return;
+  if (!(await guard(req, res, "POST"))) return;
   try {
     const { nome, dados } = await readBody(req);
     const buf = Buffer.from(String(dados || ""), "base64");

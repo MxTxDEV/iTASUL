@@ -2,7 +2,7 @@
    Texto: clique e digite. Imagem: clique para trocar. Depois "Salvar alterações". */
 (function () {
   "use strict";
-  if (document.getElementById("adminBar")) return;
+  if (document.getElementById("adminBar") || window.self !== window.top) return;
   const H = { "Content-Type": "application/json", "X-Requested-With": "itasul" };
   const css = document.createElement("style");
   css.textContent = `#adminBar{position:fixed;left:0;right:0;bottom:0;z-index:99999;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:#0d0d0d;color:#fff;font:600 14px/1.3 Inter,system-ui,sans-serif;box-shadow:0 -4px 20px rgba(0,0,0,.35)}

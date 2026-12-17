@@ -377,6 +377,10 @@ const WHATSAPP_MSG = "Olá, Grupo Itasul! Vim pelo site e gostaria de um orçame
       const t = texts[el.dataset.ek];
       if (typeof t === "string") el.innerHTML = cleanHtml(t);
     });
+    applyTheme(data.theme);
+    applySections(data.secoes);
+    applyBanners(data.banners);
+    applySocial(c);
     const imgs = data.imgs || {};
     $$("[data-ik]").forEach((el) => {
       const v = imgs[el.dataset.ik];
@@ -384,6 +388,65 @@ const WHATSAPP_MSG = "Olá, Grupo Itasul! Vim pelo site e gostaria de um orçame
       if (el.tagName === "IMG") { el.removeAttribute("srcset"); el.src = v; }
       else { el.dataset.img = v; el.style.backgroundImage = `url("${v}")`; el.classList.add("is-loaded"); }
     });
+  }
+
+  /* ---- tema (cores), banners, seções da página inicial e redes sociais ---- */
+  const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const shade = (h, k) => "#" + hexRgb(h).map((v) => Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k))).toString(16).padStart(2, "0")).join("");
+  function applyTheme(t) {
+    if (!t) return;
+    const set = (el, red, dark, light) => { el.style.setProperty("--red", red); el.style.setProperty("--red-dark", dark); el.style.setProperty("--red-light", light); el.style.setProperty("--red-rgb", hexRgb(red).join(", ")); };
+    const root = document.documentElement;
+    if (t.red) set(root, t.red, shade(t.red, -0.22), shade(t.red, 0.25));
+    if (t.green) {
+      root.style.setProperty("--green", t.green); root.style.setProperty("--green-dark", shade(t.green, -0.22));
+      if (isMap) set(document.body, t.green, shade(t.green, -0.22), shade(t.green, 0.3));
+    }
+  }
+  window.ItasulApplyTheme = applyTheme;
+  function applySections(all) {
+    const list = all && all[pageName];
+    if (!list || !list.length) return;
+    const main = document.getElementById("conteudo"); if (!main) return;
+    const key = (el) => el.id || el.classList[0];
+    const els = {}; [...main.children].filter((e) => e.tagName === "SECTION").forEach((e) => (els[key(e)] = e));
+    let anchor = main.querySelector(".hero, .page-hero") || null;
+    list.forEach((x) => {
+      const el = els[x.id]; if (!el) return;
+      el.hidden = x.on === false;
+      if (anchor) { anchor.after(el); anchor = el; }
+    });
+  }
+  function applySocial(c) {
+    [["Instagram", c.instagram], ["Facebook", c.facebook]].forEach(([n, url]) => $$(`.social a[aria-label="${n}"]`).forEach((a) => {
+      if (url) { a.href = url; a.target = "_blank"; a.rel = "noopener"; a.hidden = false; } else if (c.instagram !== undefined || c.facebook !== undefined) a.hidden = true;
+    }));
+  }
+  let bannerTimer = null;
+  function applyBanners(list) {
+    if (!Array.isArray(list)) return; // sem configuração: fica o banner que já está no HTML
+    const now = Date.now();
+    const on = list.filter((b) => b.ativo !== false && (!b.de || Date.parse(b.de) <= now) && (!b.ate || Date.parse(b.ate) >= now));
+    let sec = document.getElementById("promocao");
+    if (!on.length) { if (sec) sec.remove(); return; }
+    if (!sec) {
+      const hero = $(".hero"); if (!hero) return;
+      sec = document.createElement("section"); sec.className = "promo-banner"; sec.id = "promocao"; hero.before(sec);
+    }
+    sec.setAttribute("aria-label", "Destaques");
+    const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    sec.innerHTML = '<div class="promo-banner__track">' + on.map((b, i) => {
+      const img = `<picture>${b.imgMobile ? `<source media="(max-width: 700px)" srcset="${esc(b.imgMobile)}">` : ""}<img src="${esc(b.img)}" alt="${esc(b.alt)}"${i ? ' loading="lazy"' : ""}></picture>`;
+      return `<div class="promo-banner__slide${i ? "" : " is-on"}">${b.link ? `<a href="${esc(b.link)}"${/^https?:/.test(b.link) ? ' target="_blank" rel="noopener"' : ""}>${img}</a>` : img}</div>`;
+    }).join("") + "</div>" + (on.length > 1 ? '<div class="promo-banner__dots">' + on.map((_, i) => `<button type="button" aria-label="Banner ${i + 1}"${i ? "" : ' class="is-on"'}></button>`).join("") + "</div>" : "");
+    clearInterval(bannerTimer);
+    if (on.length > 1) {
+      const slides = $$(".promo-banner__slide", sec), dots = $$(".promo-banner__dots button", sec);
+      let cur = 0;
+      const go = (n) => { cur = (n + slides.length) % slides.length; slides.forEach((s, i) => s.classList.toggle("is-on", i === cur)); dots.forEach((d, i) => d.classList.toggle("is-on", i === cur)); };
+      dots.forEach((d, i) => d.addEventListener("click", () => { go(i); }));
+      bannerTimer = setInterval(() => { if (!sec.matches(":hover") && !document.body.classList.contains("is-editing")) go(cur + 1); }, 6000);
+    }
   }
   window.ItasulApplySite = applySite;
   fetch("data/site.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then(applySite).catch(() => {});

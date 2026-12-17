@@ -1,6 +1,6 @@
 /* Funções compartilhadas do painel de administração (Vercel Functions, Node.js, sem dependências).
    Variáveis de ambiente (configuradas no painel da Vercel, NUNCA no código):
-     ADMIN_PASSWORD  senha do painel            (obrigatória)
+     ADMIN_PASSWORD  senha INICIAL do painel (vale só até o dono criar a própria senha)
      GITHUB_TOKEN    token com permissão de escrita em "Contents" do repositório (obrigatório)
      ADMIN_SECRET    texto longo e aleatório que assina o login (opcional; se faltar, usa a senha)
      GITHUB_REPO     dono/repositório           (padrão: MxTxDEV/iTASUL)
@@ -23,8 +23,51 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(ha, hb);
 }
 
-function makeToken() {
-  const payload = b64u(JSON.stringify({ exp: Date.now() + SESSION_HOURS * 3600e3 }));
+/* ---------- Usuários (private/usuarios.json no GitHub; a pasta private/ NÃO vai para o site: ver .vercelignore) ---------- */
+const USERS_FILE = "private/usuarios.json";
+let usersCache = null; // { at, users }
+
+function hashPw(pw, salt) {
+  salt = salt || crypto.randomBytes(16).toString("base64");
+  return { salt, hash: crypto.scryptSync(String(pw), salt, 64).toString("base64") };
+}
+function checkPw(pw, u) {
+  const h = crypto.scryptSync(String(pw), u.salt, 64);
+  const b = Buffer.from(u.hash, "base64");
+  return b.length === h.length && crypto.timingSafeEqual(h, b);
+}
+// O arquivo de usuários é guardado CIFRADO (AES-256-GCM, chave derivada de ADMIN_SECRET): mesmo que alguém o baixe, não lê nada.
+const ukey = () => crypto.createHash("sha256").update("itasul-users|" + (process.env.ADMIN_SECRET || process.env.ADMIN_PASSWORD || "")).digest();
+function seal(obj) {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv("aes-256-gcm", ukey(), iv);
+  const data = Buffer.concat([c.update(JSON.stringify(obj), "utf8"), c.final()]);
+  return JSON.stringify({ v: 1, iv: iv.toString("base64"), tag: c.getAuthTag().toString("base64"), data: data.toString("base64") }, null, 2) + "\n";
+}
+function unseal(text) {
+  const j = JSON.parse(text);
+  const d = crypto.createDecipheriv("aes-256-gcm", ukey(), Buffer.from(j.iv, "base64"));
+  d.setAuthTag(Buffer.from(j.tag, "base64"));
+  return JSON.parse(Buffer.concat([d.update(Buffer.from(j.data, "base64")), d.final()]).toString("utf8"));
+}
+async function getUsers(force) {
+  if (!force && usersCache && Date.now() - usersCache.at < 20e3) return usersCache.users;
+  let users = [];
+  if (process.env.GITHUB_TOKEN) {
+    const f = await readFile(USERS_FILE);
+    if (f) users = unseal(f.text).usuarios || []; // se não decifrar (segredo trocado), falha em vez de liberar o acesso inicial
+  }
+  usersCache = { at: Date.now(), users };
+  return users;
+}
+async function saveUsers(users) {
+  // "[skip ci]": trocar senha não precisa publicar o site de novo
+  await writeFile(USERS_FILE, Buffer.from(seal({ usuarios: users })), "Painel: atualiza usuários [skip ci] [vercel skip]");
+  usersCache = { at: Date.now(), users };
+}
+const pub = (u) => ({ nome: u.nome, login: u.login, role: u.role, criado: u.criado });
+
+function makeToken(u) {
+  const payload = b64u(JSON.stringify({ exp: Date.now() + SESSION_HOURS * 3600e3, u: u.login, r: u.role, v: (u.hash || "init").slice(0, 10) }));
   return payload + "." + sign(payload);
 }
 
@@ -37,20 +80,27 @@ function cookies(req) {
   return out;
 }
 
-function isAuthed(req) {
-  if (!process.env.ADMIN_PASSWORD) return false;
+/* Devolve o usuário logado ({login, nome, role, inicial}) ou null. */
+async function currentUser(req) {
+  if (!process.env.ADMIN_PASSWORD) return null;
   const t = cookies(req).itasul_admin;
-  if (!t) return false;
+  if (!t) return null;
   const [payload, mac] = t.split(".");
-  if (!payload || !mac || !safeEqual(sign(payload), mac)) return false;
-  try { return JSON.parse(Buffer.from(payload, "base64url").toString()).exp > Date.now(); } catch { return false; }
+  if (!payload || !mac || !safeEqual(sign(payload), mac)) return null;
+  let d; try { d = JSON.parse(Buffer.from(payload, "base64url").toString()); } catch { return null; }
+  if (!(d.exp > Date.now())) return null;
+  const users = await getUsers();
+  if (d.v === "init") return users.length === 0 ? { login: "inicial", nome: "Acesso inicial", role: "dono", inicial: true } : null;
+  const u = users.find((x) => x.login === d.u);
+  if (!u || u.hash.slice(0, 10) !== d.v) return null; // senha trocada ou usuário removido: sessão antiga cai
+  return { login: u.login, nome: u.nome, role: u.role };
 }
 
-function sessionCookies(on) {
+function sessionCookies(user) {
   const base = "Path=/; Secure; SameSite=Strict";
-  if (!on) return [`itasul_admin=; ${base}; HttpOnly; Max-Age=0`, `itasul_adm=; ${base}; Max-Age=0`];
+  if (!user) return [`itasul_admin=; ${base}; HttpOnly; Max-Age=0`, `itasul_adm=; ${base}; Max-Age=0`];
   const age = SESSION_HOURS * 3600;
-  return [`itasul_admin=${makeToken()}; ${base}; HttpOnly; Max-Age=${age}`, `itasul_adm=1; ${base}; Max-Age=${age}`];
+  return [`itasul_admin=${makeToken(user)}; ${base}; HttpOnly; Max-Age=${age}`, `itasul_adm=1; ${base}; Max-Age=${age}`];
 }
 
 function send(res, status, body) {
@@ -60,12 +110,15 @@ function send(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
-/* Exige método, login e cabeçalho anti-CSRF. Devolve true se pode continuar. */
-function guard(req, res, method) {
-  if (req.method !== method) { send(res, 405, { erro: "Método não permitido." }); return false; }
-  if (!isAuthed(req)) { send(res, 401, { erro: "Sessão expirada. Entre novamente." }); return false; }
-  if (method !== "GET" && req.headers["x-requested-with"] !== "itasul") { send(res, 403, { erro: "Pedido recusado." }); return false; }
-  return true;
+/* Exige método, login (e papel, se pedido) e cabeçalho anti-CSRF. Devolve o usuário, ou null (a resposta de erro já foi enviada). */
+async function guard(req, res, method, role) {
+  if (req.method !== method) { send(res, 405, { erro: "Método não permitido." }); return null; }
+  let user;
+  try { user = await currentUser(req); } catch (e) { send(res, 502, { erro: e.message }); return null; }
+  if (!user) { send(res, 401, { erro: "Sessão expirada. Entre novamente." }); return null; }
+  if (method !== "GET" && req.headers["x-requested-with"] !== "itasul") { send(res, 403, { erro: "Pedido recusado." }); return null; }
+  if (role && user.role !== role) { send(res, 403, { erro: "Só o dono pode fazer isso." }); return null; }
+  return user;
 }
 
 async function gh(path, opts = {}) {
@@ -87,6 +140,7 @@ async function readFile(path) {
 }
 
 async function writeFile(path, buffer, message) {
+  message = message || `Painel: atualiza ${path}`;
   const cur = await gh(`contents/${path}?ref=${encodeURIComponent(BRANCH)}`);
   const body = { message, content: buffer.toString("base64"), branch: BRANCH };
   if (cur.status === 200) body.sha = cur.json.sha;
@@ -103,4 +157,4 @@ async function readBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString() || "{}");
 }
 
-module.exports = { FILES, REPO, BRANCH, safeEqual, sessionCookies, isAuthed, guard, send, readFile, writeFile, readBody };
+module.exports = { FILES, REPO, BRANCH, safeEqual, sessionCookies, currentUser, guard, send, readFile, writeFile, readBody, getUsers, saveUsers, hashPw, checkPw, pub };
