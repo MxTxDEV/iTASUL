@@ -129,16 +129,23 @@ por categoria e as iniciais no lugar da logo. O mais fácil é editar tudo pelo 
 
 ## Painel de administração (`/admin`)
 
-Entrada discreta: o endereço `/admin` ou o link pequeno "Admin" no rodapé. Menu lateral:
+Mesmo modelo do painel da plataforma de lojas (Center Imports, repositório `center`), personalizado para a Itasul:
+entrada dividida (marca + formulário), **tela de módulos**, cabeçalho com "você está em", abas de cada módulo, menu da conta
+(editar o site, ver como visitante, minha senha, sair) e **modo claro/escuro**. Entrada: `/admin` ou o link "Admin" no rodapé.
 
-- **Aparência**: cores do site (principal e da MAP) e logotipos, com prévia ao vivo.
-- **Banners**: faixa do topo da página inicial (imagem do computador e do celular, texto alternativo, link, agenda de início/fim, ordem). Com mais de um vira carrossel.
-- **Página inicial**: mostrar, esconder e reordenar as seções.
-- **Guia da Cidade**: estabelecimentos, fachada, logo e página de cada um.
-- **Contatos e redes**: WhatsApp, telefone, horário, e-mail, Instagram e Facebook.
-- **Textos e imagens**: abra a página e use a barra preta ("Ativar edição"): clique no texto para mudar, clique numa foto para trocar, "Salvar alterações".
-- **Acessos** (só o dono): cria um usuário e senha para cada responsável (papel *editor*), redefine senha, remove.
-- **Minha senha**: cada pessoa troca a sua.
+| Módulo | Telas | Equivalente no painel da loja |
+|---|---|---|
+| Visão geral | Painel: números do site, "Atenção" e atividade recente (quem salvou o quê) | Visão geral |
+| Catálogo | **Equipamentos** (página Ferramentas: nome, categoria, foto, descrição, usos, destaque, ordem, categorias/filtros) · **Disponibilidade** (unidades, alugadas, em manutenção; o site mostra "disponível", "última unidade" ou "indisponível") · **Promoções** (% de desconto, equipamentos, início e fim; selo no cartão, faixa no catálogo e mensagem do WhatsApp) | Produtos · Estoque · Promoções e cupons |
+| Site | Aparência (cores, logotipos, **barra de aviso**, texto do rodapé) · Banners (imagens, título/subtítulo/botão sobre a imagem, agenda, tempo do carrossel) · Página inicial (seções) · **Páginas** (páginas novas em `/p/endereco`, com link no rodapé) · Textos e imagens · Guia da Cidade | Aparência · Banners · Páginas |
+| Configuração | Usuários (papel, ativar/desativar, nova senha, remover) · Contatos e redes · Minha senha | Usuários · Configurações |
+
+Papéis: **dono** (tudo), **editor** (site, catálogo, promoções, páginas, guia), **operador do pátio** (só a disponibilidade; o
+servidor recusa qualquer outra mudança). Funções do painel da loja que não existem num site de locação (caixa/PDV, turnos de
+caixa, pedidos, clientes, pagamentos e importar catálogo .zip) ficaram de fora.
+
+Dados: `data/catalogo.json` (equipamentos, categorias e promoções, lido por `ferramentas.html`), `data/paginas.json`
+(lido por `pagina.html` em `/p/:slug`), `data/site.json` e `data/guia.json`.
 
 **Senhas.** `ADMIN_PASSWORD` (Vercel) é só a senha *inicial*: no primeiro acesso entre com ela (usuário em branco), crie o seu
 usuário e a sua senha (mínimo 10 caracteres) e, a partir daí, ela deixa de valer. Os usuários ficam em `private/usuarios.json`
@@ -146,8 +153,8 @@ no repositório, com senha em hash (scrypt) e o arquivo todo **cifrado** (AES-25
 não republica o site (`[skip ci]`). Se perder o acesso do dono: apague `private/usuarios.json` no GitHub e a senha inicial volta a valer.
 Não troque `ADMIN_SECRET` depois de criar os usuários (o arquivo deixaria de abrir; use a mesma recuperação).
 
-Salvar grava `data/guia.json`, `data/site.json` e as imagens (`assets/img/uploads/`) no GitHub (commit), e a Vercel publica sozinha
-em cerca de 1 minuto. As funções ficam em `api/` (login, logout, me, senha, usuarios, data, save, upload). Textos, imagens, cores,
+Salvar grava os arquivos de `data/` e as imagens (`assets/img/uploads/`) no GitHub (commit), e a Vercel publica sozinha
+em cerca de 1 minuto. As funções ficam em `api/` (login, logout, me, senha, usuarios, data, save, upload, atividade). Textos, imagens, cores,
 banners e seções ficam em `data/site.json` e são aplicados por cima do HTML por `assets/js/main.js`.
 
 **Ativação (uma vez só), na Vercel → projeto → Settings → Environment Variables:**
@@ -159,11 +166,12 @@ banners e seções ficam em `data/site.json` e são aplicados por cima do HTML p
 5. Faça um *Redeploy* para as variáveis valerem.
 
 Cuidados: cada salvamento de conteúdo gera um deploy (o plano gratuito da Vercel limita deploys por dia, então salve várias
-mudanças de uma vez). Tirar o acesso de alguém: *Acessos → Remover* (a sessão dela cai na hora).
+mudanças de uma vez). Tirar o acesso de alguém: *Usuários → Desativar* ou *Remover* (a sessão dela cai na hora).
 
 ## Adicionar uma ferramenta
 
-Em `ferramentas.html`, copie um bloco `<article class="tool">…</article>`, troque o nome, os textos, a categoria (`data-cat`: concretagem, compactacao, acesso, perfuracao ou corte) e o nome da foto.
+No painel: *Catálogo → Equipamentos → Novo equipamento*. O HTML de `ferramentas.html` continua com os cartões originais
+(para o Google e para quando os dados não carregam), e o catálogo de `data/catalogo.json` os substitui ao abrir a página.
 
 ## O que falta personalizar
 

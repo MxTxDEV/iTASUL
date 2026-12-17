@@ -11,7 +11,9 @@ const REPO = process.env.GITHUB_REPO || "MxTxDEV/iTASUL";
 const BRANCH = process.env.GITHUB_BRANCH || process.env.VERCEL_GIT_COMMIT_REF || "claude/grupo-itacu-website-xerp86";
 const API = process.env.GITHUB_API_URL || "https://api.github.com";
 const SESSION_HOURS = 12;
-const FILES = ["data/guia.json", "data/site.json"];
+const FILES = ["data/guia.json", "data/site.json", "data/catalogo.json", "data/paginas.json"];
+// Papéis: dono (tudo), editor (site e catálogo), operador (só a disponibilidade dos equipamentos)
+const ROLES = ["dono", "editor", "operador"];
 
 const secret = () => crypto.createHash("sha256").update("itasul-admin|" + (process.env.ADMIN_SECRET || process.env.ADMIN_PASSWORD || "")).digest();
 const b64u = (b) => Buffer.from(b).toString("base64url");
@@ -64,7 +66,7 @@ async function saveUsers(users) {
   await writeFile(USERS_FILE, Buffer.from(seal({ usuarios: users })), "Painel: atualiza usuários [skip ci] [vercel skip]");
   usersCache = { at: Date.now(), users };
 }
-const pub = (u) => ({ nome: u.nome, login: u.login, role: u.role, criado: u.criado });
+const pub = (u) => ({ nome: u.nome, login: u.login, role: u.role, criado: u.criado, ativo: u.ativo !== false });
 
 function makeToken(u) {
   const payload = b64u(JSON.stringify({ exp: Date.now() + SESSION_HOURS * 3600e3, u: u.login, r: u.role, v: (u.hash || "init").slice(0, 10) }));
@@ -93,6 +95,7 @@ async function currentUser(req) {
   if (d.v === "init") return users.length === 0 ? { login: "inicial", nome: "Acesso inicial", role: "dono", inicial: true } : null;
   const u = users.find((x) => x.login === d.u);
   if (!u || u.hash.slice(0, 10) !== d.v) return null; // senha trocada ou usuário removido: sessão antiga cai
+  if (u.ativo === false) return null; // acesso desativado pelo dono
   return { login: u.login, nome: u.nome, role: u.role };
 }
 
@@ -157,4 +160,4 @@ async function readBody(req) {
   return JSON.parse(Buffer.concat(chunks).toString() || "{}");
 }
 
-module.exports = { FILES, REPO, BRANCH, safeEqual, sessionCookies, currentUser, guard, send, readFile, writeFile, readBody, getUsers, saveUsers, hashPw, checkPw, pub };
+module.exports = { FILES, ROLES, gh, REPO, BRANCH, safeEqual, sessionCookies, currentUser, guard, send, readFile, writeFile, readBody, getUsers, saveUsers, hashPw, checkPw, pub };

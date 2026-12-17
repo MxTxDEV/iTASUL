@@ -1,0 +1,180 @@
+{
+  "categorias": [
+    {
+      "id": "concretagem",
+      "nome": "Concretagem"
+    },
+    {
+      "id": "compactacao",
+      "nome": "Compactação"
+    },
+    {
+      "id": "acesso",
+      "nome": "Acesso e altura"
+    },
+    {
+      "id": "perfuracao",
+      "nome": "Perfuração e demolição"
+    },
+    {
+      "id": "corte",
+      "nome": "Corte"
+    }
+  ],
+  "itens": [
+    {
+      "id": "betoneira",
+      "nome": "Betoneira",
+      "cat": "concretagem",
+      "img": "assets/img/ferramenta-betoneira.jpg",
+      "desc": "Mistura concreto e argamassa com rapidez e uniformidade, economizando tempo e mão de obra.",
+      "usos": [
+        "Concreto para lajes, pisos e fundações",
+        "Argamassa de assentamento e reboco",
+        "Ideal para obras de pequeno e médio porte"
+      ],
+      "ativo": true,
+      "destaque": false,
+      "unidades": 0,
+      "alugadas": 0,
+      "manutencao": 0
+    },
+    {
+      "id": "compactador-de-solo",
+      "nome": "Compactador de solo",
+      "cat": "compactacao",
+      "img": "assets/img/ferramenta-compactador-de-solo.jpg",
+      "desc": "Conhecido como “sapo”, compacta o solo com força em áreas estreitas e valas.",
+      "usos": [
+        "Valas e fundações",
+        "Aterros e contrapisos",
+        "Base para calçadas e pavimentos"
+      ],
+      "ativo": true,
+      "destaque": false,
+      "unidades": 0,
+      "alugadas": 0,
+      "manutencao": 0
+    },
+    {
+      "id": "placa-vibratoria",
+      "nome": "Placa vibratória",
+      "cat": "compactacao",
+      "img": "assets/img/ferramenta-placa-vibratoria.jpg",
+      "desc": "Compacta áreas amplas de areia, brita e solo granular com acabamento nivelado.",
+      "usos": [
+        "Base para pisos intertravados (paver)",
+        "Estacionamentos e calçadas",
+        "Compactação de brita e areia"
+      ],
+      "ativo": true,
+      "destaque": false,
+      "unidades": 0,
+      "alugadas": 0,
+      "manutencao": 0
+    },
+    {
+      "id": "andaime",
+      "nome": "Andaime",
+      "cat": "acesso",
+      "img": "assets/img/ferramenta-andaime.jpg",
+      "desc": "Estrutura tubular segura para trabalhos em altura, montada conforme a sua necessidade.",
+      "usos": [
+        "Reboco, pintura e acabamento de fachadas",
+        "Montagem de estruturas",
+        "Manutenção predial"
+      ],
+      "ativo": true,
+      "destaque": false,
+      "unidades": 0,
+      "alugadas": 0,
+      "manutencao": 0
+    },
+    {
+      "id": "escora",
+      "nome": "Escora metálica",
+      "cat": "concretagem",
+      "img": "assets/img/ferramenta-escora.jpg",
+      "desc": "Escora de aço com altura regulável para sustentar lajes, vigas e formas durante a concretagem.",
+      "usos": [
+        "Escoramento de lajes e vigas",
+        "Sustentação de formas e cimbramentos",
+        "Altura ajustável conforme o pé-direito"
+      ],
+      "ativo": true,
+      "destaque": false,
+      "unidades": 0,
+      "alugadas": 0,
+      "manutencao": 0
+    },
+    {
+      "id": "furadeira",
+      "nome": "Furadeira",
+      "cat": "perfuracao",
+      "img": "assets/img/ferramenta-furadeira.jpg",
+      "desc": "Furadeira profissional para furos precisos em concreto, alvenaria, madeira e metal.",
+      "usos": [
+        "Fixação de buchas e parafusos",
+        "Passagem de tubulações",
+        "Instalações elétricas e hidráulicas"
+      ],
+      "ativo": true,
+      "destaque": false,
+      "unidades": 0,
+      "alugadas": 0,
+      "manutencao": 0
+    },
+    {
+      "id": "martelete",
+      "nome": "Martelete",
+      "cat": "perfuracao",
+      "img": "assets/img/ferramenta-martelete.jpg",
+      "desc": "Marteletes rotativos e demolidores, em 127 V e 220 V, para furar e demolir concreto e alvenaria com alto impacto.",
+      "usos": [
+        "Demolição de paredes e pisos",
+        "Abertura de rasgos para conduítes",
+        "Furos de grande diâmetro"
+      ],
+      "ativo": true,
+      "destaque": false,
+      "unidades": 0,
+      "alugadas": 0,
+      "manutencao": 0
+    },
+    {
+      "id": "serra-marmore",
+      "nome": "Serra mármore",
+      "cat": "corte",
+      "img": "assets/img/ferramenta-serra-marmore.jpg",
+      "desc": "Corte rápido e preciso de pisos, revestimentos, mármore, granito e concreto.",
+      "usos": [
+        "Cortes em porcelanato e cerâmica",
+        "Mármore, granito e pedras",
+        "Rasgos em alvenaria e concreto"
+      ],
+      "ativo": true,
+      "destaque": false,
+      "unidades": 0,
+      "alugadas": 0,
+      "manutencao": 0
+    },
+    {
+      "id": "cortadora-de-piso",
+      "nome": "Cortadora de piso",
+      "cat": "corte",
+      "img": "assets/img/ferramenta-cortadora-de-piso.jpg",
+      "desc": "Corta pisos de concreto e asfalto com disco diamantado, com profundidade e alinhamento precisos.",
+      "usos": [
+        "Juntas de dilatação em pisos de concreto",
+        "Abertura de valas em asfalto e concreto",
+        "Reparos e demolições de pavimento"
+      ],
+      "ativo": true,
+      "destaque": false,
+      "unidades": 0,
+      "alugadas": 0,
+      "manutencao": 0
+    }
+  ],
+  "promocoes": []
+}

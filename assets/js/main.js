@@ -379,8 +379,10 @@ const WHATSAPP_MSG = "Olá, Grupo Itasul! Vim pelo site e gostaria de um orçame
     });
     applyTheme(data.theme);
     applySections(data.secoes);
-    applyBanners(data.banners);
+    applyBanners(data.banners, data.carrossel);
     applySocial(c);
+    applyAviso(data.aviso);
+    applyRodape(data.rodape);
     const imgs = data.imgs || {};
     $$("[data-ik]").forEach((el) => {
       const v = imgs[el.dataset.ik];
@@ -423,7 +425,9 @@ const WHATSAPP_MSG = "Olá, Grupo Itasul! Vim pelo site e gostaria de um orçame
     }));
   }
   let bannerTimer = null;
-  function applyBanners(list) {
+  function applyBanners(list, cfg) {
+    cfg = cfg || {};
+    const every = Math.min(30, Math.max(2, Number(cfg.intervalo) || 6)) * 1000;
     if (!Array.isArray(list)) return; // sem configuração: fica o banner que já está no HTML
     const now = Date.now();
     const on = list.filter((b) => b.ativo !== false && (!b.de || Date.parse(b.de) <= now) && (!b.ate || Date.parse(b.ate) >= now));
@@ -437,7 +441,11 @@ const WHATSAPP_MSG = "Olá, Grupo Itasul! Vim pelo site e gostaria de um orçame
     const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
     sec.innerHTML = '<div class="promo-banner__track">' + on.map((b, i) => {
       const img = `<picture>${b.imgMobile ? `<source media="(max-width: 700px)" srcset="${esc(b.imgMobile)}">` : ""}<img src="${esc(b.img)}" alt="${esc(b.alt)}"${i ? ' loading="lazy"' : ""}></picture>`;
-      return `<div class="promo-banner__slide${i ? "" : " is-on"}">${b.link ? `<a href="${esc(b.link)}"${/^https?:/.test(b.link) ? ' target="_blank" rel="noopener"' : ""}>${img}</a>` : img}</div>`;
+      const ext = /^https?:/.test(b.link || "") ? ' target="_blank" rel="noopener"' : "";
+      // Título, subtítulo e botão por cima da imagem (opcionais, como no painel da plataforma de lojas)
+      const over = b.titulo || b.subtitulo ? `<div class="promo-banner__text"><div class="container">${b.titulo ? `<strong>${esc(b.titulo)}</strong>` : ""}${b.subtitulo ? `<span>${esc(b.subtitulo)}</span>` : ""}${b.botao && b.link ? `<a class="btn btn--primary" href="${esc(b.link)}"${ext}>${esc(b.botao)}</a>` : ""}</div></div>` : "";
+      const body = b.link && !(over && b.botao) ? `<a href="${esc(b.link)}"${ext}>${img}</a>` : img;
+      return `<div class="promo-banner__slide${i ? "" : " is-on"}">${body}${over}</div>`;
     }).join("") + "</div>" + (on.length > 1 ? '<div class="promo-banner__dots">' + on.map((_, i) => `<button type="button" aria-label="Banner ${i + 1}"${i ? "" : ' class="is-on"'}></button>`).join("") + "</div>" : "");
     clearInterval(bannerTimer);
     if (on.length > 1) {
@@ -445,14 +453,116 @@ const WHATSAPP_MSG = "Olá, Grupo Itasul! Vim pelo site e gostaria de um orçame
       let cur = 0;
       const go = (n) => { cur = (n + slides.length) % slides.length; slides.forEach((s, i) => s.classList.toggle("is-on", i === cur)); dots.forEach((d, i) => d.classList.toggle("is-on", i === cur)); };
       dots.forEach((d, i) => d.addEventListener("click", () => { go(i); }));
-      bannerTimer = setInterval(() => { if (!sec.matches(":hover") && !document.body.classList.contains("is-editing")) go(cur + 1); }, 6000);
+      bannerTimer = setInterval(() => { if (!sec.matches(":hover") && !document.body.classList.contains("is-editing")) go(cur + 1); }, every);
     }
   }
+  /* ---- barra de aviso no topo (liga/desliga, texto e link) ---- */
+  function applyAviso(a) {
+    let bar = document.getElementById("avisoBar");
+    const head = $("#header");
+    if (!a || !a.on || !a.texto || !head) {
+      if (bar) bar.remove();
+      document.documentElement.style.removeProperty("--aviso-h");
+      return;
+    }
+    if (!bar) { bar = document.createElement("div"); bar.id = "avisoBar"; bar.className = "aviso-bar"; head.prepend(bar); }
+    const esc = (t) => String(t || "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    const okLink = typeof a.link === "string" && /^(\/|#|https:\/\/|[\w-]+\.html)/.test(a.link);
+    const ext = /^https?:/.test(a.link || "") ? ' target="_blank" rel="noopener"' : "";
+    bar.innerHTML = okLink ? `<a href="${esc(a.link)}"${ext}>${esc(a.texto)}</a>` : `<span>${esc(a.texto)}</span>`;
+    document.documentElement.style.setProperty("--aviso-h", "34px");
+  }
+  /* ---- texto do rodapé (frase de apresentação abaixo do logotipo) ---- */
+  function applyRodape(r) {
+    const p = $(".footer__brand > p");
+    if (!p) return;
+    if (!p.dataset.orig) p.dataset.orig = p.textContent;
+    p.textContent = r && typeof r.texto === "string" && r.texto.trim() ? r.texto.trim() : p.dataset.orig;
+  }
+
+  /* ---------- Catálogo de equipamentos (data/catalogo.json, editado no painel) ---------- */
+  const escH = (t) => String(t == null ? "" : t).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+  const okImg = (v) => typeof v === "string" && /^(assets|data)\/[\w\-./]+$/.test(v) && !v.includes("..");
+  function promoAtiva(p, now) {
+    return p && p.ativo !== false && Number(p.desconto) > 0 && (!p.de || Date.parse(p.de) <= now) && (!p.ate || Date.parse(p.ate) >= now);
+  }
+  function disponibilidade(it) {
+    const total = Number(it.unidades) || 0;
+    if (!total) return null; // estoque não controlado: não mostra nada
+    const livres = total - (Number(it.alugadas) || 0) - (Number(it.manutencao) || 0);
+    if (livres <= 0) return { cls: "off", txt: "Indisponível no momento" };
+    if (livres === 1) return { cls: "low", txt: "Última unidade disponível" };
+    return { cls: "on", txt: livres + " disponíveis" };
+  }
+  function applyCatalog(data) {
+    const grid = $(".catalog");
+    if (!grid || !data || !Array.isArray(data.itens)) return;
+    const now = Date.now();
+    const cats = Array.isArray(data.categorias) ? data.categorias : [];
+    const promos = (data.promocoes || []).filter((p) => promoAtiva(p, now));
+    const promoDe = (id) => promos.filter((p) => !p.itens || !p.itens.length || p.itens.includes(id)).sort((a, b) => b.desconto - a.desconto)[0];
+    const itens = data.itens.filter((it) => it.ativo !== false && it.nome)
+      .map((it, i) => ({ it, i })).sort((a, b) => (b.it.destaque ? 1 : 0) - (a.it.destaque ? 1 : 0) || a.i - b.i).map((x) => x.it);
+    const catName = (id) => (cats.find((c) => c.id === id) || {}).nome || "";
+    // filtros: só categorias que têm equipamento no site
+    const filters = $(".filters");
+    if (filters) {
+      const usadas = cats.filter((c) => itens.some((it) => it.cat === c.id));
+      filters.innerHTML = `<button class="filter active" data-filter="todos">Todos</button>` + usadas.map((c) => `<button class="filter" data-filter="${escH(c.id)}">${escH(c.nome)}</button>`).join("");
+      $$(".filter", filters).forEach((btn) => btn.addEventListener("click", () => {
+        $$(".filter", filters).forEach((b) => b.classList.toggle("active", b === btn));
+        $$(".tool", grid).forEach((t) => { t.hidden = btn.dataset.filter !== "todos" && t.dataset.cat !== btn.dataset.filter; });
+      }));
+    }
+    // faixa com as promoções ativas, logo acima do catálogo
+    let strip = document.getElementById("promoStrip");
+    if (promos.length) {
+      if (!strip) { strip = document.createElement("div"); strip.id = "promoStrip"; strip.className = "promo-strip"; (filters || grid).before(strip); }
+      strip.innerHTML = promos.map((p) => `<div class="promo-strip__item"><b>${escH(p.desconto)}% OFF</b><span>${escH(p.titulo || "Promoção")}${p.ate ? ` · até ${new Date(p.ate).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}` : ""}</span></div>`).join("");
+    } else if (strip) strip.remove();
+    grid.innerHTML = itens.map((it) => {
+      const promo = promoDe(it.id), disp = disponibilidade(it);
+      const img = okImg(it.img) ? it.img : "";
+      const usos = (it.usos || []).filter(Boolean).map((u) => `<li>${escH(u)}</li>`).join("");
+      return `<article class="tool is-visible${it.destaque ? " tool--destaque" : ""}" data-cat="${escH(it.cat)}">
+        <div class="img-slot tool__img" data-img="${escH(img)}" role="img" aria-label="${escH(it.nome)}">
+          <span class="tool__tag">${escH(catName(it.cat) || "Equipamento")}</span>
+          ${promo ? `<span class="tool__promo">-${escH(promo.desconto)}%</span>` : it.destaque ? '<span class="tool__promo tool__promo--star">Destaque</span>' : ""}
+        </div>
+        <div class="tool__body">
+          <h3>${escH(it.nome)}</h3>
+          ${disp ? `<span class="tool__disp tool__disp--${disp.cls}">${escH(disp.txt)}</span>` : ""}
+          ${it.desc ? `<p>${escH(it.desc)}</p>` : ""}
+          ${usos ? `<ul class="tool__uses">${usos}</ul>` : ""}
+          <a href="#" data-wa="${escH((disp && disp.cls === "off" ? "Gostaria de saber quando terei disponível: " : "Gostaria de alugar: ") + it.nome + "." + (promo ? " Vi a promoção de " + promo.desconto + "% no site." : ""))}" class="btn btn--dark">${disp && disp.cls === "off" ? "Consultar disponibilidade" : "Alugar agora"}</a>
+        </div></article>`;
+    }).join("") || '<p class="catalog__empty">Nenhum equipamento no catálogo agora. Fale com a gente pelo WhatsApp.</p>';
+    $$("[data-img]", grid).forEach((el) => {
+      const src = el.dataset.img; if (!src) return;
+      el.dataset.ik = src;
+      const im = new Image(); im.onload = () => { el.style.backgroundImage = `url("${src}")`; el.classList.add("is-loaded"); }; im.src = src;
+    });
+    applyContacts();
+  }
+  window.ItasulApplyCatalog = applyCatalog;
+  window.ItasulApplyAviso = applyAviso;
+  window.ItasulApplyRodape = applyRodape;
+  if ($(".catalog")) fetch("data/catalogo.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then(applyCatalog).catch(() => {});
+
+  /* ---------- Páginas criadas no painel: links no rodapé ---------- */
+  fetch("data/paginas.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then((d) => {
+    const list = d && Array.isArray(d.itens) ? d.itens.filter((p) => p.ativo !== false && p.rodape && /^[a-z0-9-]+$/.test(p.slug || "")) : [];
+    const col = $$(".footer__grid > div ul")[0];
+    if (!list.length || !col) return;
+    list.forEach((p) => { const li = document.createElement("li"); li.innerHTML = `<a href="/p/${p.slug}">${escH(p.titulo)}</a>`; col.appendChild(li); });
+  }).catch(() => {});
+
   window.ItasulApplySite = applySite;
   fetch("data/site.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then(applySite).catch(() => {});
 
   // Modo de edição: só carrega para quem entrou pelo painel (cookie sem dados sensíveis)
-  if (/(^|; )itasul_adm=1/.test(document.cookie)) {
+  // "?visitante=1" (botão "Ver como visitante" do painel) mostra o site sem a barra de edição
+  if (/(^|; )itasul_adm=1/.test(document.cookie) && !/[?&]visitante=1/.test(location.search)) {
     const s = document.createElement("script");
     s.src = "assets/js/editor.js";
     document.body.appendChild(s);

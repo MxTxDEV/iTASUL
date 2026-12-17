@@ -20,7 +20,7 @@ module.exports = async (req, res) => {
       if (safeEqual(senha, process.env.ADMIN_PASSWORD)) user = { login: "inicial", nome: "Acesso inicial", role: "dono", hash: "init" };
     } else {
       const u = users.find((x) => x.login === login);
-      if (u && checkPw(senha, u)) user = u; else if (!u) checkPw(senha, { salt: "x", hash: Buffer.alloc(64).toString("base64") }); // tempo parecido
+      if (u && checkPw(senha, u) && u.ativo !== false) user = u; else if (!u) checkPw(senha, { salt: "x", hash: Buffer.alloc(64).toString("base64") }); // tempo parecido
     }
   } catch (e) { return send(res, 502, { erro: e.message }); }
   if (!user) {
