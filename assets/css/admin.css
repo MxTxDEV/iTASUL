@@ -32,7 +32,7 @@ label.chk { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; f
 .catname { margin: 18px 0 8px; font-size: .78rem; text-transform: uppercase; letter-spacing: .08em; color: var(--g5); font-weight: 700; }
 .imgup { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; }
 .imgup .pv { width: 120px; height: 80px; border-radius: 8px; border: 1.5px dashed var(--g3); background: var(--g0) center/contain no-repeat; flex-shrink: 0; }
-.imgup .pv.round { width: 80px; border-radius: 50%; }
+.imgup .pv.round { width: 90px; height: 90px; border-radius: 16px; }
 .imgup small { color: var(--g5); display: block; }
 .savebar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; background: #fff; box-shadow: 0 -4px 20px rgba(0,0,0,.12); }
 .msg { font-weight: 600; } .msg.ok { color: var(--ok); } .msg.err { color: var(--red); }

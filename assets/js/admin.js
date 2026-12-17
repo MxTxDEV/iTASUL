@@ -88,7 +88,7 @@
     shell(`<div class="card"><h2>${c.novo ? "Novo estabelecimento" : esc(c.nome)}</h2><p class="sub">Preencha o que você sabe; o que ficar em branco não aparece no site.</p>
       <div class="row"><label class="f">Nome<input data-k="nome" value="${esc(c.nome)}"></label>
       <label class="f">Categoria<select data-k="cat">${guia.categorias.map((x) => `<option ${x === c.cat ? "selected" : ""}>${esc(x)}</option>`).join("")}</select></label></div>
-      ${imgField(c, "fachada", "Foto da fachada", 1600)}${imgField(c, "logo", "Logo", 400, true)}
+      ${imgField(c, "fachada", "Foto da fachada", 1600)}${imgField(c, "logo", "Logo (quadrada)", 400, false)}
       <div class="row"><label class="f">Endereço<input data-k="end" value="${esc(c.end)}"></label><label class="f">Telefone<input data-k="tel" value="${esc(c.tel)}" placeholder="(31) 3572-0000"></label></div>
       <label class="chk"><input type="checkbox" data-k="whats" ${c.whats ? "checked" : ""}> Este número tem WhatsApp</label>
       <div class="row"><label class="f">Instagram (sem @)<input data-k="insta" value="${esc(c.insta)}"></label><label class="f">Site<input data-k="site" value="${esc(c.site)}" placeholder="https://"></label></div>
