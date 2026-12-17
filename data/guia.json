@@ -2,6 +2,7 @@
   "atualizado": "dezembro de 2026",
   "categorias": [
     "Serviços públicos",
+    "Locação e reciclagem",
     "Supermercados",
     "Farmácias",
     "Alimentação",
@@ -39,6 +40,28 @@
       "descricao": "",
       "servicos": [],
       "site": ""
+    },
+    {
+      "slug": "grupo-itasul",
+      "nome": "Grupo Itasul",
+      "cat": "Locação e reciclagem",
+      "end": "Av. Duque de Caxias, 501 – Centro",
+      "tel": "(31) 3572-1440",
+      "whats": false,
+      "insta": "",
+      "fonte": "https://grupoitasul.com.br",
+      "fachada": "assets/img/guia/grupo-itasul-fachada.jpg",
+      "logo": "assets/img/guia/grupo-itasul-logo.jpg",
+      "horario": "Atendimento das 7h às 17h",
+      "descricao": "Desde 2012, o Grupo Itasul reúne a Itasul Locações (equipamentos para construção civil, caçambas de entulho e caminhão Munck) e a MAP Reciclagem (gerenciamento de resíduos, reciclagem e britagem de RCC).\nWhatsApp: (31) 97107-8138 (Itasul) e (31) 99013-5873 (MAP).",
+      "servicos": [
+        "Locação de equipamentos para construção civil",
+        "Caçamba de entulho",
+        "Locação de caminhão Munck",
+        "Reciclagem e britagem de RCC"
+      ],
+      "site": "https://grupoitasul.com.br",
+      "obs": "Exemplo de como o cartão fica com fachada e logo."
     },
     {
       "slug": "supermercado-pedrosa-e-silva",
