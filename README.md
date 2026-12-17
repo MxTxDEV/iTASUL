@@ -122,9 +122,35 @@ Para fotos melhores, basta trocar os arquivos mantendo o mesmo nome.
 
 ## Guia da Cidade (contatos de Itatiaiuçu)
 
-Os contatos ficam em `assets/js/guia-dados.js`, um por linha. Para incluir um comércio, copie
-uma linha e troque nome, categoria, endereço, telefone (e `whats: true` se tiver WhatsApp).
-A busca, os filtros e os botões de ligar/WhatsApp/mapa são gerados sozinhos.
+Os dados ficam em `data/guia.json` (um bloco por estabelecimento). Cada um aparece em um cartão
+(foto da fachada + logo sobreposta) e tem a sua página em `/guia/<slug>` (`estabelecimento.html`),
+com descrição, serviços, horário, contatos, mapa e o link "Fonte". Sem foto, o cartão usa um fundo
+por categoria e as iniciais no lugar da logo. O mais fácil é editar tudo pelo painel `/admin`.
+
+## Painel de administração (`/admin`)
+
+Entrada discreta: o endereço `/admin` ou o link pequeno "Admin" no rodapé. Depois de entrar com a senha:
+
+- **Guia da Cidade**: adicionar, editar e excluir estabelecimentos, enviar fachada e logo.
+- **Contatos do site**: WhatsApp, telefone, horário e e-mail de todas as páginas.
+- **Editar páginas**: abra qualquer página; a barra preta no rodapé traz *Ativar edição* (clique no texto para
+  mudar, clique numa imagem para trocar) e *Salvar alterações*.
+
+Salvar grava `data/guia.json`, `data/site.json` e as imagens (`assets/img/uploads/`) no GitHub (commit),
+e a Vercel publica sozinha em cerca de 1 minuto. As funções ficam em `api/` (login, logout, me, data,
+save, upload). Textos e imagens trocados ficam em `data/site.json` e são aplicados por cima do HTML.
+
+**Ativação (uma vez só), na Vercel → projeto → Settings → Environment Variables:**
+
+1. `ADMIN_PASSWORD`: a senha do painel (escolha uma forte; nunca envie no chat).
+2. `GITHUB_TOKEN`: no GitHub, Settings → Developer settings → Fine-grained tokens → *Generate new token*;
+   *Repository access*: só `MxTxDEV/iTASUL`; *Permissions → Repository → Contents: Read and write*.
+3. Opcionais: `ADMIN_SECRET` (texto longo aleatório que assina o login), `GITHUB_REPO` (padrão `MxTxDEV/iTASUL`),
+   `GITHUB_BRANCH` (padrão: a branch publicada).
+4. Faça um *Redeploy* para as variáveis valerem.
+
+Cuidados: cada salvamento gera um deploy (o plano gratuito da Vercel limita deploys por dia, então prefira
+salvar várias mudanças de uma vez). Para tirar o acesso de alguém, troque `ADMIN_PASSWORD`.
 
 ## Adicionar uma ferramenta
 

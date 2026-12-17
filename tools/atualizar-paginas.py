@@ -22,6 +22,7 @@ PAGES = {
     "index.html":       ("grupo", "inicio", None),
     "portfolio.html":   ("grupo", "portfolio", [("Portfólio", None)]),
     "contatos.html":    ("grupo", "guia", [("Guia da Cidade", None)]),
+    "estabelecimento.html": ("grupo", "guia", None),
     "locacoes.html":    ("loc", "visao", [(LOC, None)]),
     "ferramentas.html": ("loc", "ferramentas", [(LOC, "locacoes.html"), ("Ferramentas", None)]),
     "cacambas.html":    ("loc", "cacambas", [(LOC, "locacoes.html"), ("Caçambas", None)]),
@@ -169,7 +170,7 @@ FOOTER = f'''<footer class="footer">
       </div>
     </div>
     <div class="footer__bottom">
-      <div class="container">© <span id="year"></span> Grupo Itasul. Todos os direitos reservados.</div>
+      <div class="container">© <span id="year"></span> Grupo Itasul. Todos os direitos reservados. <a class="footer__admin" href="/admin" rel="nofollow">Admin</a></div>
     </div>
   </footer>'''
 

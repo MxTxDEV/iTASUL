@@ -3,15 +3,15 @@
    ========================================================= */
 
 /* ▼▼▼ CONFIGURAÇÃO — troque pelo número real (DDI + DDD + número, só dígitos) ▼▼▼ */
-const WHATSAPP_NUMBER = "5531971078138";           // WhatsApp do Grupo (DDI + DDD + número); cada botão abre com a mensagem do serviço
-const WHATSAPP_DISPLAY = "(31) 97107-8138";        // WhatsApp como aparece escrito no site
-const WHATSAPP_MAP_NUMBER = "5531990135873";       // WhatsApp da MAP Reciclagem (páginas verdes: MAP e mudas)
-const WHATSAPP_MAP_DISPLAY = "(31) 99013-5873";
-const WHATSAPP_LINK = "";                          // opcional: link curto (ex.: wa.link). Se preencher, ele substitui as mensagens prontas
-const HOURS = "7h às 17h";                         // horário de atendimento
-const PHONE_NUMBER = "553135721440";               // telefone fixo, para o link de ligar
-const PHONE_DISPLAY = "(31) 3572-1440";            // telefone como aparece escrito no site
-const EMAIL = "";                                  // e-mail ainda não informado: some do site enquanto estiver vazio
+let WHATSAPP_NUMBER = "5531971078138";           // WhatsApp do Grupo (DDI + DDD + número); cada botão abre com a mensagem do serviço
+let WHATSAPP_DISPLAY = "(31) 97107-8138";        // WhatsApp como aparece escrito no site
+let WHATSAPP_MAP_NUMBER = "5531990135873";       // WhatsApp da MAP Reciclagem (páginas verdes: MAP e mudas)
+let WHATSAPP_MAP_DISPLAY = "(31) 99013-5873";
+let WHATSAPP_LINK = "";                          // opcional: link curto (ex.: wa.link). Se preencher, ele substitui as mensagens prontas
+let HOURS = "7h às 17h";                         // horário de atendimento
+let PHONE_NUMBER = "553135721440";               // telefone fixo, para o link de ligar
+let PHONE_DISPLAY = "(31) 3572-1440";            // telefone como aparece escrito no site
+let EMAIL = "";                                  // e-mail ainda não informado: some do site enquanto estiver vazio
 const WHATSAPP_MSG = "Olá, Grupo Itasul! Vim pelo site e gostaria de um orçamento.";
 /* O telefone, o WhatsApp e o e-mail de TODAS as páginas (menu, rodapé, contato e portfólio)
    são preenchidos a partir das linhas acima: basta trocar aqui. */
@@ -24,12 +24,15 @@ const WHATSAPP_MSG = "Olá, Grupo Itasul! Vim pelo site e gostaria de um orçame
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => [...ctx.querySelectorAll(sel)];
   const isMap = document.body.classList.contains("theme-map");
-  const waNumber = isMap ? WHATSAPP_MAP_NUMBER : WHATSAPP_NUMBER;
-  const waDisplay = isMap ? WHATSAPP_MAP_DISPLAY : WHATSAPP_DISPLAY;
+  let waNumber, waDisplay;
   const waName = isMap ? "MAP Reciclagem" : "Grupo Itasul";
   const waLink = (msg) => (!isMap && WHATSAPP_LINK) || `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
 
-  /* ---------- Links do WhatsApp ---------- */
+  /* ---------- Links do WhatsApp e contatos (reaplicado quando o painel altera os dados) ---------- */
+  function applyContacts() {
+  waNumber = isMap ? WHATSAPP_MAP_NUMBER : WHATSAPP_NUMBER;
+  waDisplay = isMap ? WHATSAPP_MAP_DISPLAY : WHATSAPP_DISPLAY;
+  window.__waNumber = waNumber;
   $$(".js-whatsapp").forEach((a) => (a.href = waLink(isMap ? `Olá, ${waName}! Vim pelo site e gostaria de falar com vocês.` : WHATSAPP_MSG)));
   // Botões com mensagem própria, ex.: data-wa="Quero alugar uma Betoneira"
   $$("[data-wa]").forEach((a) => {
@@ -69,6 +72,8 @@ const WHATSAPP_MSG = "Olá, Grupo Itasul! Vim pelo site e gostaria de um orçame
   // botões de WhatsApp (.pf-needs-phone = telefone, .pf-needs-wa = WhatsApp), para nunca mostrar um contato falso a um cliente.
   document.documentElement.classList.toggle("phone-pending", /^\d{2}0{5,}/.test(PHONE_NUMBER));
   document.documentElement.classList.toggle("wa-pending", !WHATSAPP_LINK && /^\d{2}0{5,}/.test(WHATSAPP_NUMBER));
+  }
+  applyContacts();
 
   /* ---------- Imagens: carrega cada foto e só troca o fundo se ela existir ---------- */
   $$("[data-img]").forEach((el) => {
@@ -309,6 +314,86 @@ const WHATSAPP_MSG = "Olá, Grupo Itasul! Vim pelo site e gostaria de um orçame
   if (form) $$("input, select, textarea", form).forEach((f) =>
     f.addEventListener("input", () => f.classList.remove("is-invalid"))
   );
+
+
+  /* ---------- Edições feitas no painel de administração (data/site.json) ---------- */
+  // Textos e imagens são identificados pelo conteúdo original, então continuam valendo
+  // mesmo que a ordem da página mude. Tudo é lido de data/site.json; se não existir, nada muda.
+  const TEXT_SEL = "h1,h2,h3,h4,h5,h6,p,li,span,a,strong,em,small,label,button,figcaption,td,th,dt,dd,blockquote";
+  const INLINE = new Set(["STRONG", "EM", "B", "I", "BR", "SMALL", "U"]);
+  const hash = (str) => { let h = 5381; for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+  const pageName = location.pathname.startsWith("/guia/") ? "estabelecimento.html" : (location.pathname.split("/").pop() || "index.html").replace(/^admin$/, "admin.html");
+  function cleanHtml(html) {
+    const box = document.createElement("div");
+    box.innerHTML = html;
+    (function walk(node) {
+      [...node.childNodes].forEach((n) => {
+        if (n.nodeType === 3) return;
+        if (n.nodeType !== 1) return n.remove();
+        if (!INLINE.has(n.tagName)) { while (n.firstChild) node.insertBefore(n.firstChild, n); n.remove(); return; }
+        [...n.attributes].forEach((a) => n.removeAttribute(a.name));
+        walk(n);
+      });
+    })(box);
+    return box.innerHTML.trim();
+  }
+  window.ItasulCleanHtml = cleanHtml;
+  // Marca cada bloco de texto editável com uma chave (conteúdo original + posição entre iguais)
+  const textTargets = [];
+  window.ItasulOrig = new Map();
+  const seenKeys = {};
+  $$(TEXT_SEL).forEach((el) => {
+    if (el.closest("script,style,svg,[data-contact],[data-no-edit],.scroll-cue,#adminBar")) return;
+    if ([...el.children].some((c) => !INLINE.has(c.tagName))) return;   // só blocos "folha"
+    const html = el.innerHTML.trim();
+    if (!html || !/[A-Za-zÀ-ú0-9]/.test(el.textContent)) return;
+    const scope = el.closest(".header,.footer") ? "*" : pageName;
+    const base = scope + "|" + hash(html);
+    const n = (seenKeys[base] = (seenKeys[base] || 0) + 1) - 1;
+    el.dataset.ek = base + "|" + n;
+    window.ItasulOrig.set(el, html);
+    textTargets.push(el);
+  });
+  $$("img[src]").forEach((el) => { if (!el.closest("#adminBar")) el.dataset.ik = el.getAttribute("src"); });
+  $$("[data-img]").forEach((el) => { el.dataset.ik = el.dataset.img; });
+  window.ItasulKeys = { pageName };
+
+  function applySite(data) {
+    window.ItasulSite = data || {};
+    if (!data) return;
+    const c = data.contacts || {};
+    const set = (v, cur) => (typeof v === "string" && v.trim() ? v.trim() : cur);
+    WHATSAPP_NUMBER = set(c.whatsapp, WHATSAPP_NUMBER).replace(/\D/g, "");
+    WHATSAPP_DISPLAY = set(c.whatsappDisplay, WHATSAPP_DISPLAY);
+    WHATSAPP_MAP_NUMBER = set(c.mapWhatsapp, WHATSAPP_MAP_NUMBER).replace(/\D/g, "");
+    WHATSAPP_MAP_DISPLAY = set(c.mapWhatsappDisplay, WHATSAPP_MAP_DISPLAY);
+    HOURS = set(c.hours, HOURS);
+    PHONE_NUMBER = set(c.phone, PHONE_NUMBER).replace(/\D/g, "");
+    PHONE_DISPLAY = set(c.phoneDisplay, PHONE_DISPLAY);
+    EMAIL = set(c.email, EMAIL);
+    applyContacts();
+    const texts = data.texts || {};
+    textTargets.forEach((el) => {
+      const t = texts[el.dataset.ek];
+      if (typeof t === "string") el.innerHTML = cleanHtml(t);
+    });
+    const imgs = data.imgs || {};
+    $$("[data-ik]").forEach((el) => {
+      const v = imgs[el.dataset.ik];
+      if (!v || !/^(assets|data)\/[\w\-./]+$/.test(v)) return;
+      if (el.tagName === "IMG") { el.removeAttribute("srcset"); el.src = v; }
+      else { el.dataset.img = v; el.style.backgroundImage = `url("${v}")`; el.classList.add("is-loaded"); }
+    });
+  }
+  window.ItasulApplySite = applySite;
+  fetch("data/site.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).then(applySite).catch(() => {});
+
+  // Modo de edição: só carrega para quem entrou pelo painel (cookie sem dados sensíveis)
+  if (/(^|; )itasul_adm=1/.test(document.cookie)) {
+    const s = document.createElement("script");
+    s.src = "assets/js/editor.js";
+    document.body.appendChild(s);
+  }
 
   /* ---------- Ano no rodapé ---------- */
   $("#year").textContent = new Date().getFullYear();
