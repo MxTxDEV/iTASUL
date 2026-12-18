@@ -23,6 +23,7 @@ PAGES = {
     "portfolio.html":   ("grupo", "portfolio", [("Portfólio", None)]),
     "contatos.html":    ("grupo", "guia", [("Guia da Cidade", None)]),
     "estabelecimento.html": ("grupo", "guia", None),
+    "pagina.html":      ("grupo", "", None),
     "locacoes.html":    ("loc", "visao", [(LOC, None)]),
     "ferramentas.html": ("loc", "ferramentas", [(LOC, "locacoes.html"), ("Ferramentas", None)]),
     "cacambas.html":    ("loc", "cacambas", [(LOC, "locacoes.html"), ("Caçambas", None)]),

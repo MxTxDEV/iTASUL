@@ -10,7 +10,9 @@ function tipo(b) {
 }
 
 module.exports = async (req, res) => {
-  if (!(await guard(req, res, "POST"))) return;
+  const me = await guard(req, res, "POST");
+  if (!me) return;
+  if (me.role === "operador") return send(res, 403, { erro: "Seu acesso não permite enviar imagens." });
   try {
     const { nome, dados } = await readBody(req);
     const buf = Buffer.from(String(dados || ""), "base64");
@@ -19,7 +21,7 @@ module.exports = async (req, res) => {
     if (!ext) return send(res, 400, { erro: "Use imagem JPG, PNG ou WebP." });
     const base = String(nome || "imagem").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\.[a-z0-9]+$/, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "imagem";
     const path = `assets/img/uploads/${Date.now().toString(36)}-${base}.${ext}`;
-    await writeFile(path, buf, `Painel: envia imagem ${path}`);
+    await writeFile(path, buf, `Painel: envia imagem ${path} (${me.login})`);
     send(res, 200, { ok: true, path });
   } catch (e) { send(res, e.status || 400, { erro: e.message || "Erro ao enviar." }); }
 };

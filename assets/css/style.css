@@ -40,7 +40,8 @@
   --shadow-lg: 0 24px 60px rgba(0, 0, 0, .25);
   --red-rgb: 200, 16, 46;
   --strip-h: 34px;
-  --header-h: calc(80px + var(--strip-h));
+  --aviso-h: 0px;
+  --header-h: calc(80px + var(--strip-h) + var(--aviso-h));
   --ease: cubic-bezier(.22, .61, .36, 1);
 }
 
@@ -165,7 +166,7 @@ svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width:
   opacity: 0;
   transition: opacity .3s;
 }
-.header.is-scrolled { --header-h: calc(68px + var(--strip-h)); box-shadow: 0 4px 24px rgba(0, 0, 0, .35); }
+.header.is-scrolled { --header-h: calc(68px + var(--strip-h) + var(--aviso-h)); box-shadow: 0 4px 24px rgba(0, 0, 0, .35); }
 .header.is-scrolled::before { opacity: 1; }
 .header::after {
   content: "";
@@ -1198,7 +1199,7 @@ body.theme-map .mtile .img-slot { background-color: var(--green-light); backgrou
 }
 
 @media (max-width: 600px) {
-  :root { --header-h: calc(68px + var(--strip-h)); }
+  :root { --header-h: calc(68px + var(--strip-h) + var(--aviso-h)); }
   .brand__logo, .header.is-scrolled .brand__logo { height: 44px; }
   .brand--footer .brand__logo { height: auto; width: 170px; }
   .brand__text { font-size: 1.15rem; }
@@ -1771,3 +1772,34 @@ body.theme-map .mtile .img-slot { background-color: var(--green-light); backgrou
 .promo-banner__dots button.is-on { background: #fff; transform: scale(1.25); }
 @keyframes promoFade { from { opacity: .3; } to { opacity: 1; } }
 [hidden] { display: none !important; }
+
+/* ---------- Painel: barra de aviso, banner com texto, catálogo com promoção e disponibilidade ---------- */
+.aviso-bar { flex-shrink: 0; height: var(--aviso-h); display: flex; align-items: center; justify-content: center; padding: 0 16px; background: var(--red); color: #fff; font-size: .85rem; font-weight: 600; text-align: center; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; position: relative; z-index: 2; }
+.aviso-bar a, .aviso-bar span { color: #fff; overflow: hidden; text-overflow: ellipsis; }
+.aviso-bar a { text-decoration: underline; text-underline-offset: 3px; }
+.promo-banner__slide { position: relative; }
+.promo-banner__text { position: absolute; inset: auto 0 0; padding: 28px 0 46px; background: linear-gradient(transparent, rgba(0, 0, 0, .72)); color: #fff; line-height: 1.3; }
+.promo-banner__text strong { display: block; font-size: clamp(1.4rem, 3.4vw, 2.6rem); font-weight: 800; letter-spacing: -.02em; }
+.promo-banner__text span { display: block; margin-top: 6px; font-size: clamp(.95rem, 1.6vw, 1.15rem); opacity: .92; }
+.promo-banner__text .btn { margin-top: 16px; }
+.promo-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 24px; }
+.promo-strip__item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-radius: 999px; background: #fff; border: 2px solid var(--red); font-weight: 600; }
+.promo-strip__item b { padding: 3px 10px; border-radius: 999px; background: var(--red); color: #fff; font-size: .85rem; }
+.tool__img { position: relative; }
+.tool__promo { position: absolute; top: 14px; right: 14px; z-index: 1; padding: 6px 12px; border-radius: 999px; background: #ffd400; color: #111; font-weight: 800; font-size: .9rem; box-shadow: 0 4px 14px rgba(0, 0, 0, .25); }
+.tool__promo--star { background: #111; color: #fff; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
+.tool--destaque { border-bottom-color: var(--red); }
+.tool__disp { align-self: flex-start; margin: -2px 0 12px; padding: 3px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; }
+.tool__disp--on { background: #e8f6ec; color: #1d6b34; }
+.tool__disp--low { background: #fff4d6; color: #8a5a00; }
+.tool__disp--off { background: #fde8eb; color: #9b0f25; }
+.catalog__empty { grid-column: 1 / -1; text-align: center; color: var(--gray-500); padding: 40px 0; }
+/* Páginas criadas no painel (/p/endereco) */
+.pagina { padding: calc(var(--header-h) + 56px) 0 90px; }
+.pagina__box { max-width: 780px; }
+.pagina h1 { font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 800; letter-spacing: -.03em; margin-bottom: 26px; }
+.pagina__texto { font-size: 1.05rem; line-height: 1.75; color: var(--gray-900); }
+.pagina__texto p + p, .pagina__texto ul, .pagina__texto h2 { margin-top: 18px; }
+.pagina__texto h2 { font-size: 1.45rem; font-weight: 700; }
+.pagina__texto ul { padding-left: 22px; list-style: disc; }
+.pagina__texto a { color: var(--red); text-decoration: underline; }

@@ -6,7 +6,8 @@
   "outputDirectory": ".",
   "rewrites": [
     { "source": "/admin", "destination": "/admin.html" },
-    { "source": "/guia/:slug", "destination": "/estabelecimento.html" }
+    { "source": "/guia/:slug", "destination": "/estabelecimento.html" },
+    { "source": "/p/:slug", "destination": "/pagina.html" }
   ],
   "headers": [
     { "source": "/admin", "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }, { "key": "Cache-Control", "value": "no-store" }] },
