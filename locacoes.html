@@ -66,6 +66,26 @@
         <span class="eyebrow eyebrow--light reveal">Empresa do Grupo Itasul</span>
         <h1 class="reveal">Itasul <span class="text-red">Locações</span></h1>
         <p class="reveal">Locação de equipamentos para construção civil, caçambas de entulho e caminhão Munck, com entrega rápida, segurança e o compromisso de quem conhece o canteiro de obras.</p>
+        <aside id="horario-fim-de-ano" hidden aria-label="Horário especial da Itasul Locações" style="max-width:38rem;margin:0 0 1.5rem;padding:.85rem 1rem;background:#20242a;color:#fff;border:1px solid #69717a;border-radius:.75rem;line-height:1.55">
+          <strong style="display:block;margin-bottom:.25rem">Horário especial de fim de ano</strong>
+          <div><strong>24/12:</strong> atendimento até 13h. Retorno em <strong>28/12</strong>.</div>
+          <div><strong>31/12:</strong> atendimento até 13h. Retorno em <strong>04/01</strong>.</div>
+        </aside>
+        <script>
+          (() => {
+            const notice = document.getElementById('horario-fim-de-ano');
+            const expires = Date.parse('2027-01-04T00:00:00-03:00');
+            let timer;
+            const refresh = () => {
+              clearTimeout(timer);
+              const remaining = expires - Date.now();
+              notice.hidden = remaining <= 0;
+              if (remaining > 0) timer = setTimeout(refresh, Math.min(remaining, 86400000));
+            };
+            refresh();
+            window.addEventListener('pageshow', refresh);
+          })();
+        </script>
         <div class="hero__actions reveal">
           <a href="ferramentas.html" class="btn btn--primary btn--lg">Ver ferramentas</a>
           <a href="#" data-wa="Gostaria de um orçamento de locação." class="btn btn--ghost btn--lg">Pedir orçamento</a>
